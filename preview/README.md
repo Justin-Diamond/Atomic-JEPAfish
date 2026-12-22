@@ -1,15 +1,20 @@
-# Offline Atom preview
+# Atomic JEPAfish simulator
 
-Open the generated `JEPAfish-Atom.html` in a recent desktop browser.
-No server, package manager or network connection is required. Type “e four” or
-“knight to f three”, review the highlighted move and confirm. The on-screen
-controls also let you select a piece and destination, inspect the board and
-undo a turn.
+**[Play on GitHub Pages](https://justin-diamond.github.io/Atomic-JEPAfish/)** or open the generated HTML locally. Chess and typed commands work offline.
+
+- **Board** · Tap a white piece and then a highlighted square. The larger buttons next to the display work in either view. Only legal moves appear. Promotion choices include the piece.
+- **Notation** · Read the move in large type. Press the display to speak in a supported browser. Switch views using the tabs, the down arrow, or a spoken or typed “show board” or “notation mode” command.
+- **Voice** · Press **Speak a move** and allow microphone access. Try “E four”, “knight to Foxtrot three”, “castle short”, “castle queenside” or “undo”. The browser may send audio to its speech service. If unavailable, type a phrase, standard notation or coordinates like `g1f3`.
+- **One-button controls** · Use the left and right arrows to tilt and Enter to select a piece, destination and confirmation. Up goes back. Hold the display for 0.8 seconds to request undo or cancel a proposal.
+- **Confirmation** · Only a tap or key press commits a move, undo or reset. A voice command cannot confirm.
+- **Size** · Zoom out to display the 128 × 128 screen at 128 CSS pixels. Physical size varies by display.
+
+The browser adds direct square selection, persistent view tabs and spoken view commands. The physical device has a single push button and tilt input. See [hardware controls](../START-HERE.md). Browser speech uses a different recognizer. This preview does not measure microphone quality, motion or chip speed.
 
 The preview uses JavaScript for notation, text input and controls. A dedicated
 WebAssembly worker searches 8,000 nodes per reply with a 4 MiB transposition
 table. The module’s 8 MiB linear memory ceiling excludes browser memory.
-The preview does not emulate microphone input, motion sensors or chip speed.
+The hosted version uses the same self-contained HTML as the local preview, published as `index.html` on the `gh-pages` branch.
 
 ## Rebuild the HTML
 

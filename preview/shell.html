@@ -1,176 +1,37 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JEPAfish · Atom preview</title><link rel="icon" href="data:image/webp;base64,@@LOGO@@">
+<title>Atomic JEPAfish · AtomS3R simulator</title><link rel="icon" href="data:image/webp;base64,@@LOGO@@">
 <style>
 @font-face{font-family:Inter;src:url(data:font/woff2;base64,@@FONT@@) format("woff2");font-weight:100 900}
-*{box-sizing:border-box}body{margin:0;color:#fff9ed;background:#141311;font:15px/1.5 Inter,system-ui,sans-serif;--gold:#f4bf73;--mint:#71e2c2;--border:#413b32;--muted:#bfb6a7}
-header,main,footer{width:min(900px,92%);margin:auto}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{padding:22px 0;border-bottom:1px solid var(--border)}header img{width:48px;display:block}.brand{display:flex;align-items:center;gap:11px;font-size:26px;font-weight:800;letter-spacing:-1px}.brand i{color:var(--gold)}small,footer,summary{color:var(--muted);font-size:13px}
-button,input{font:inherit;color:inherit;border-radius:10px;border:1px solid #544c40;background:#24221f;padding:.75em 1em;cursor:pointer;touch-action:manipulation}
-button{font-weight:600;user-select:none}button:not(:disabled):hover{border-color:var(--gold);background:#342f28}button:disabled{opacity:.44;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-main{display:grid;grid-template-columns:360px minmax(0,1fr);gap:clamp(30px,7vw,84px);align-items:start;padding:48px 0}
-#lcd{position:relative;display:block;margin:auto;width:332px;height:332px;border-radius:38px;border:1px solid #50504e;background:#090a09;padding:16px;box-shadow:0 4px 0 #282824,0 11px 0 #080808,0 18px 35px #0008}
-#lcd:hover{background:#090a09}#lcd:active{transform:translateY(3px)}canvas{width:100%;height:100%;display:block;image-rendering:pixelated;border-radius:18px;background:#121212}
-.controls{display:grid;gap:8px;grid-template-columns:1fr 1fr 1fr;margin-top:30px}.controls button{padding:11px 4px;font-size:14px}
-.controls+.line{margin-top:10px}.controls+.line>*{flex:1;padding:9px 4px;font-size:14px}.lab{margin-top:17px;text-align:center;color:var(--muted);font-size:13px}
-h1{font-size:clamp(28px,3vw,36px);letter-spacing:-1.3px;margin:0 0 7px;line-height:1.18}p{margin:6px 0 15px;color:#d1c9bb}#major{background:var(--gold);color:#231b12;border-color:var(--gold);width:100%;padding:13px;font-weight:750;font-size:16px}#major:hover{background:#f8cb86}
-#phrase{flex:1;min-width:0;cursor:text;background:#151412}form{display:flex;gap:7px}label,h2{display:block;font-size:14px;font-weight:650;margin:20px 0 8px}#hint{font-size:13px;min-height:2.9em;color:var(--muted);margin:8px 0 0}
-#moves{min-height:50px;max-height:100px;overflow:auto;line-height:1.8;color:#e6dbcb;font-size:14px;word-spacing:4px}.history{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:15px;margin-top:13px}.history h2{margin:0}.history button{font-size:13px;border:0;background:none;color:var(--gold);padding:6px}
-footer{padding:16px 0 20px;border-top:1px solid var(--border);flex-wrap:wrap}a{color:var(--gold)}details{margin:auto;width:min(900px,92%);padding-bottom:20px}pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--muted)}summary{cursor:pointer}#info{font-variant-numeric:tabular-nums}#status{min-height:3em}#note{margin-top:9px;color:var(--muted);font-size:12px}
-@media(max-width:760px){header{padding:12px 0}header img{width:35px}.brand{font-size:21px}.brand+small{font-size:11px}header,main,footer,details{max-width:420px}main{grid-template-columns:1fr;gap:20px;padding:18px 0}#lcd{width:min(72vw,273px);height:min(72vw,273px);padding:13px}.controls{margin-top:22px}.lab{display:none}h1{font-size:25px}#status{min-height:0}.line{gap:7px}footer{gap:6px}#phrase{font-size:16px}}
-header img{border-radius:50%}button:disabled{cursor:default}
+@@STYLE@@
 </style></head>
-<body><header><div class="brand"><img src="data:image/webp;base64,@@LOGO@@" alt=""><span>JEPA<i>fish</i></span></div><small>AtomS3R V1B · Control preview</small></header>
+<body><header><div class="brand"><img src="data:image/webp;base64,@@LOGO@@" alt=""><span>Atomic JEPA<i>fish</i></span></div>
+<div class="links"><a href="https://jepafish.com/">Arena <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="https://github.com/Justin-Diamond/Atomic-JEPAfish">GitHub <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></header>
 <main>
-<section><button id="lcd" aria-label="Press the Atom screen"><canvas id="screen" height="128" width="128"></canvas></button>
-<div class="controls"><button id="prev">← Tilt left</button><button id="view">Board</button><button id="next">Tilt right →</button></div>
-<div class="line"><button id="back">Back</button><button id="undo">Undo</button></div>
-<div class="lab">Use ← and → to tilt, Enter to press and ↑ to go back. Hold the display to undo.</div></section>
-<section><h1 id="title">Starting JEPAfish</h1>
+<section class="stage" aria-label="AtomS3R screen and controls">
+<div class="row"><span class="kicker" id="device">Starting engine</span><button class="lab" id="zoom" title="Toggle between enlarged and 128 CSS pixels" aria-pressed="false">128 × 128 · Zoom out</button></div>
+<div class="switch" role="group" aria-label="Display mode"><button id="view" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM9 3v18m6-18v18M3 9h18M3 15h18"/></svg> Board</button><button id="notation" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg> Notation</button></div>
+<button id="lcd" aria-label="AtomS3R display. Tap a piece and a square, or hold to undo." disabled><canvas id="screen" height="128" width="128"></canvas></button>
+<div class="pad"><button id="prev"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg> Tilt left</button><button id="press">Press</button><button id="next">Tilt right <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="help">AtomS3R simulator · Hold display for undo<br>← → Tilt &nbsp; · &nbsp; Enter Press &nbsp; · &nbsp; ↑ Back &nbsp; · &nbsp; ↓ Switch view</div>
+</section>
+<section class="side">
+<div class="row"><span class="lab">You play White</span><button class="text" id="restart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg> New game</button></div>
+<h1 id="title">Starting JEPAfish</h1>
 <p id="status" aria-live="polite">Loading the evaluator and predictor…</p>
-<button id="major" disabled>Loading</button>
-<label for="phrase">Try a spoken move as text</label><form id="proposal"><input id="phrase" placeholder="Knight to F three" autocomplete="off" maxlength="84"><button type="submit" id="check">Check</button></form>
-<div id="hint" role="status">Try “e four”, “knight to f3” or “castle long”. No microphone is active in this preview.</div>
-<div class="history"><h2>Moves</h2><button id="restart">New game</button></div><div id="moves">You play White.</div>
-<div id="info"></div><div id="note">4 MiB search cache · 8 MiB WebAssembly limit. The processor and audio hardware are not simulated.</div>
+<div id="choices" role="group" aria-label="Legal choices"></div>
+<div class="actions"><button id="back">Back</button><button id="major" disabled>Loading</button></div>
+<div class="entry">
+<button id="mic" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 1 1-6 0z M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"/></svg> <span id="miclabel">Speak a move</span></button>
+<form id="proposal"><input id="phrase" aria-label="Move or voice command" placeholder="Type a move or command" autocomplete="off" spellcheck="false" maxlength="84" disabled><button type="submit" id="check" disabled>Check</button></form>
+<div id="hint" role="status"></div></div>
+<div class="history"><h2>Moves</h2><button id="undo" class="text"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4L3 10l6 6 M4 10h10a6 6 0 0 1 0 12"/></svg> Undo turn</button></div><div id="moves">You play White.</div>
+<div id="info"></div>
+<div id="note">Browser speech may send audio to your browser’s speech service. The Atom uses offline recognition. Tap or press to confirm every move.</div>
 </section></main>
-<footer><span>JEPAfish by Justin Diamond</span><span>128 × 128 display · <a href="https://shop.m5stack.com/products/atoms3r-ai-chatbot-kit-8mb-psram-v1b">Voice kit</a></span></footer>
+<footer><span>JEPAfish by Justin Diamond · 4 MiB search cache</span><a href="https://github.com/Justin-Diamond/Atomic-JEPAfish/blob/main/START-HERE.md">Hardware controls <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
 <details><summary>Software licenses</summary><pre>@@CREDITS@@</pre></details>
 <script type="module">
 @@LIBRARY@@
-function init(){
-const $=id=>document.getElementById(id), ctx=$('screen').getContext('2d'), chess=new Chess(), icons=@@PIECES@@;
-const wn=new Worker(URL.createObjectURL(new Blob([@@WORKER@@],{type:'text/javascript'})));
-const gold='#ffb819',mint='#50d9cc',bg='#101110',ivory='#fff7e2';
-let state='boot',prior='piece',view=false,chosen='e2',dest=0,last='',serial=0,manual=false,legal=[],sources=[],set=[],msg='',answer=null;
-const san=m=>m.san.replace(/[#?!+]+$/g,''), number=s=>8*(s[1]-1)+s.charCodeAt(0)-97,
-key=m=>(number(m.from)*64+number(m.to))*5+'qrbn'.indexOf(m.promotion||'q');
-function refresh(from='e2',target='e4'){
- legal=chess.moves({verbose:true}).sort((a,b)=>key(a)-key(b));sources=[...new Set(legal.map(m=>m.from))];
- chosen=sources.includes(from)?from:sources[0];set=legal.filter(m=>m.from===chosen);dest=Math.max(0,set.findIndex(m=>m.to===target));
-}
-function line(str,y,size,color=ivory){ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+size+'px monospace';ctx.fillText(str,64,y,124)}
-function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
-function panel(header,large,detail,prompt,secondary,accent=gold){
- line(header,10,9,accent);rect(10,20,108,1,'#494132');line(large,46,Math.min(38,Math.floor(197/Math.max(1,large.length))));line(detail,78,14,accent);line(prompt,102,9);line(secondary,117,8,'#bdbdb7')
-}
-function board(){
- const select=state==='piece',target=state==='target',m=select?null:(target||state==='confirm')?set[dest]:chess.history({verbose:true}).at(-1);
- const src=select?chosen:m?.from;
- const options=select?sources:target?set.map(i=>i.to):[];
- for(let i=0;i<64;i++){
-  const f=i%8,r=i>>3,s=String.fromCharCode(97+f)+(r+1),x=12+13*f,y=12+13*(7-r),pc=chess.get(s),opt=options.includes(s);
-  let fill=s===src?gold:s===m?.to?mint:(r+f)%2?'#edcaa6':'#92503b';
-  rect(x,y,13,13,fill);
-  if(opt&&s!==src&&s!==m?.to){rect(x,y,13,13,select?gold:mint);rect(x+1,y+1,11,11,fill)}
-  if(!pc&&(opt||s===m?.to)){rect(x+5,y+5,3,3,s===m?.to?bg:mint)}
-  if(!f){ctx.fillStyle='#cdc8bf';ctx.font='8px monospace';ctx.textAlign='left';ctx.fillText(r+1,3,y+8)}
-  if(!pc)continue;
-  const sprite=icons['pnbrqk'.indexOf(pc.type)],w=pc.color==='w';
-  for(let p=0;p<2;p++)for(let a=0;a<10;a++)for(let b=0;b<9;b++)
-    if(sprite[a]&(256>>b))rect(x+1+b+p,y+1+a+p,p?1:3,p?1:3,p===+w?ivory:bg);
- }
- line(select?'Piece '+chosen+' '+(sources.indexOf(chosen)+1)+'/'+sources.length:m?m.from+'-'+m.to+(m.promotion||'')+'  '+m.san:'Board',6,8,gold);
- line(view?'Press to return':select?'Tap to select':'Choose '+set[dest]?.san,122,8)
-}
-function over(){return chess.isCheckmate()?(chess.turn()==='w'?'JEPAfish wins':'You win'):chess.isStalemate()?'Stalemate':'Draw'}
-function render(){
- const m=set[dest],h=chess.history(),b=chess.history({verbose:true}).at(-1);
- const coord=q=>q.from+' - '+q.to+(q.promotion||'');
- rect(0,0,128,128,bg);
- let t,p,button;
- if(state==='boot'){panel('JEPAfish','Atom','Loading','','');return}
- if(state==='error'){panel('JEPAfish','Error','Restart','Reload the page','');$('title').textContent='Engine stopped';$('status').textContent=msg;return}
- if(state==='piece'){
-  t=manual?'Choose a piece':'Your move';p=manual?'Tilt to select a movable piece. Press to choose where it goes.':'Type a move below to try voice confirmation, or use the tilt controls to choose a piece and its destination.';button=manual?'Select '+chosen:'Choose a piece';
-  if(!manual)panel(last?'Last: …'+last:'JEPAfish',chess.inCheck()?'Check':'White','Your move','Tap to speak','Tilt for board');else board()
- }else if(state==='target'){t='Choose a destination';p='Only legal moves from '+chosen+' are available. Tilt to change the destination or promotion piece.';button='Review '+m.san;board()}
- else if(state==='confirm'){t='Confirm '+m.san+'?';p='Check the move or open Board to see both squares. The position stays unchanged until you confirm.';button='Confirm '+m.san;panel('YOUR MOVE?',m.san,coord(m),'Tap to confirm','Hold to cancel')}
- else if(state==='thinking'){t='JEPAfish is thinking';p='You played '+b.san+'. The engine is searching legal replies.';button='Thinking…';panel('YOUR MOVE',b.san,coord(b),'JEPAfish thinking','')}
- else if(state==='reply'){t='JEPAfish played '+b.san;p='Move the black piece from '+b.from+' to '+b.to+' on your board. The reply stays here until you continue.';button='Continue';panel('JEPAfish',b.san,coord(b),chess.inCheck()?'Check! Tap to play':'Tap for next move','Hold for undo',mint)}
- else if(state==='end'){t=over();p='The last move was '+b.san+'.';button='New game';panel(t,b.san,coord(b),'Tap for new game','Hold for undo',mint)}
- else{const undo=state==='undo';t=undo?'Take back a turn?':'Start a new game?';p=undo?'Undo your last move and any reply.':'The current move list will be cleared.';button=undo?'Confirm undo':'Confirm new game';panel('CONFIRM',undo?'Undo?':'New?',undo?'Last turn':'New game','Tap to confirm','Hold to cancel')}
- if(view){rect(0,0,128,128,bg);board();button='Return to notation'}
- $('title').textContent=t;$('status').textContent=p;$('major').textContent=button;$('major').disabled=state==='thinking';$('lcd').disabled=state==='thinking';
- for(const k of ['prev','next'])$(k).disabled=view||!['piece','target'].includes(state);
- $('phrase').disabled=$('check').disabled=!['piece','target','reply'].includes(state)||view;
- $('back').disabled=!view&&(state==='thinking'||state==='reply'||state==='end'||(state==='piece'&&!manual));
- $('back').textContent=['confirm','undo','new'].includes(state)?'Cancel':'Back';
- $('view').disabled=['thinking','undo','new'].includes(state);$('view').textContent=view?'Return':'Board';
- $('undo').disabled=!h.length||['thinking','new','undo'].includes(state);$('restart').disabled=['thinking','new','undo'].includes(state);
- $('moves').textContent=h.map((s,i)=>i%2?s:(i/2+1)+'. '+s).join(' ')||'You play White.';$('moves').scrollTop=$('moves').scrollHeight;
- $('hint').textContent=msg||'Try “e four”, “knight to f3” or “castle long”. This preview uses typed phrases. The device uses its microphone.';
- $('info').textContent=answer?'Depth '+answer.info.depth+' · '+answer.info.nodes.toLocaleString()+' nodes · '+(answer.memoryBytes/1048576).toFixed(3)+' MiB':'';
-}
-function tilt(d){
- if(view)return;
- if(state==='piece'){if(manual)refresh(sources[(sources.indexOf(chosen)+d+sources.length)%sources.length],'');manual=true}
- else if(state==='target')dest=(dest+d+set.length)%set.length;msg='';render()
-}
-function back(){msg='';if(view)view=false;else if(state==='confirm'){state='piece';manual=false}
- else if(state==='new'||state==='undo')state=prior;
- else if(state==='target')state='piece';else manual=false;render()}
-function ask(a){if(state==='thinking'||state==='boot'||state==='error'||(a==='undo'&&!chess.history().length))return;
- view=false;prior=state==='confirm'?'piece':state;state=a;msg='';render()}
-function press(){
- if(view){view=false;render();return}msg='';
- if(state==='piece'){if(!manual)manual=true;else state='target'}
- else if(state==='target')state='confirm';
- else if(state==='confirm'){
-  chess.move(set[dest]);answer=null;
-  if(chess.isGameOver())state='end';else{state='thinking';wn.postMessage({type:'go',id:++serial,moves:chess.history({verbose:true}).map(m=>m.lan),nodes:8000})}
- }else if(state==='reply'){manual=false;state='piece'}
- else if(state==='end')ask('new');
- else if(state==='new'||state==='undo'){
-  if(state==='new')chess.reset();else{if(chess.turn()==='w')chess.undo();chess.undo()}
-  last=chess.history().at(-1)||'';answer=null;state='piece';manual=false;refresh()
- }
- render()
-}
-function proposal(s){
- const lower=s.trim().toLowerCase().replace(/[+#?!]/g,'');
- if(lower==='undo'){if(chess.history().length)ask('undo');else{msg='There is no move to undo.';render()}return}
- let a=lower.replace(/zero/g,'0').replace(/\b(one|two|three|four|five|six|seven|eight)\b/g,w=>' one two three four five six seven eight'.split(' ').indexOf(w)).replace(/\b(king|queen|rook|bishop|knight|night|pawn)\b/g,w=>({king:'k',queen:'q',rook:'r',bishop:'b',knight:'n',night:'n',pawn:''}[w])).replace(/\b(to|from|promote|promotes)\b/g,'').replace(/\b(takes|captures)\b/g,'x').replace(/\s/g,'');
- let cand=[];
- if(/^(castle|castle(k(side)?|short|long|q(side)?)|o-o(-o)?|0-0(-0)?)$/.test(a)){
-  cand=legal.filter(m=>san(m).startsWith('O-O')&&(a==='castle'||(san(m)==='O-O-O')===/long|q|^.-.-.$/.test(a)))
- }else{
-  const coord=a.replace(/[-=]/g,'');
-  const isBishop=/^bishop|^B(?=[a-hx])/.test(s.trim())||/^bishop/.test(lower);
-  cand=legal.filter(m=>{
-    if(m.lan===coord)return true;
-    if(isBishop&&m.piece!=='b')return false;
-    if(!isBishop&&/^b[1-8x]/.test(a)&&m.piece!=='p')return false;
-    const q=m.piece==='p'?'':m.piece;
-    if(a.includes('x')&&!m.isCapture()&&!m.isEnPassant())return false;
-    if(san(m).toLowerCase().replace(/=/g,'')===coord)return true;
-    return [q,q+m.from[0],q+m.from[1],q+m.from].some(prefix=>((!q&&prefix&&!a.includes('x'))?false:prefix+m.to+(m.promotion||'')===coord.replace('x','')))
-  })
- }
- if(cand.length!==1){msg=cand.length?'More than one move matches. Include the source square or castling side.':'No matching legal move. Check the square or enter coordinates.';render();return}
- const m=cand[0];refresh(m.from,m.to);dest=set.findIndex(a=>a.lan===m.lan);view=false;manual=false;state='confirm';msg='';$('phrase').value='';render();$('major').focus()
-}
-$('proposal').onsubmit=e=>{e.preventDefault();if(!$('check').disabled)proposal($('phrase').value)};
-$('major').onclick=press;$('prev').onclick=()=>tilt(-1);$('next').onclick=()=>tilt(1);$('view').onclick=()=>{view=!view;render()};
-$('back').onclick=back;$('undo').onclick=()=>ask('undo');$('restart').onclick=()=>ask('new');
-let timer,held=false;
-$('lcd').onpointerdown=()=>{held=false;timer=setTimeout(()=>{held=true;if(view||['confirm','undo','new'].includes(state))back();else ask('undo')},800)};
-for(const ev of ['pointerup','pointercancel','pointerleave'])$('lcd').addEventListener(ev,()=>clearTimeout(timer));
-$('lcd').onclick=()=>{if(!held)press();held=false};
-document.addEventListener('keydown',e=>{
- if(e.target=== $('phrase')||e.altKey||e.ctrlKey||e.metaKey||state==='boot')return;
- const id={ArrowLeft:'prev',ArrowRight:'next',ArrowUp:'back',ArrowDown:'view',Escape:'back',Enter:'major',' ':'major'}[e.key];
- if(id){e.preventDefault();if(!e.repeat||id==='prev'||id==='next')$(id).click()}
-});
-function failure(text){state='error';msg=text;render()}
-wn.onerror=e=>failure(e.message);
-wn.onmessage=e=>{const d=e.data;if(d.type==='ready'){state='piece';refresh();render()}
- else if(d.type==='error')failure(d.message);
- else if(d.type==='bestmove'&&state==='thinking'&&d.id===serial){
-  if(d.hashBytes!==4194304||d.memoryBytes>8388608){failure('Unexpected memory configuration');return}
-  try{last=chess.move(d.move).san;answer=d;state=chess.isGameOver()?'end':'reply';manual=false;refresh('','');render()}catch(err){failure(err.message)}
- }};
-render()
-}
-init();
+@@SIM@@
 </script></body></html>

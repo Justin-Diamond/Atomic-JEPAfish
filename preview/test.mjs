@@ -9,10 +9,10 @@ assert.doesNotMatch(html, /@@[A-Z]+@@|<script[^>]+src=|fetch\(|<img[^>]+src="(?!
 const script = html.match(/<script type="module">([\s\S]*)<\/script>/)[1];
 const context = {fillRect() {}, fillText() {}};
 const elements = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(([,id]) => [id, {
-  getContext() { return context; }, focus() {}, addEventListener() {},
+  style:{}, setAttribute(){}, replaceChildren(){}, append(){}, classList:{toggle(){}}, getContext() { return context; }, focus() {}, addEventListener() {},
   click() { assert.ok(!this.disabled, id + " disabled"); this.onclick(); },
 }]));
-const document = {getElementById: id => elements[id], addEventListener() {}};
+const document = {createElement:()=>({append(){},setAttribute(){}}),getElementById: id => elements[id], addEventListener() {}};
 let worker, ready, reply;
 class LocalWorker {
   constructor(blob) {
@@ -27,7 +27,12 @@ class LocalWorker {
   }
   postMessage(data) { this.pending = this.self.onmessage({data}); }
 }
-runInNewContext(script, {document, Worker: LocalWorker, URL: {createObjectURL: b => b}, Blob});
+let recognizer;
+class TestRecognition {
+  start() { recognizer=this; }
+  abort() { this.onend(); }
+}
+runInNewContext(script, {SpeechRecognition: TestRecognition,document, Worker: LocalWorker, URL: {createObjectURL: b => b}, Blob});
 await ready;
 const ui = elements;
 const propose = phrase => {
@@ -41,7 +46,7 @@ propose("e five");
 assert.match(ui.hint.textContent, /No matching legal move/);
 propose("knight to f three");
 assert.equal(ui.title.textContent, "Confirm Nf3?");
-ui.view.click();
+ui.notation.click();
 ui.view.click();
 ui.back.click();
 assert.equal(ui.moves.textContent, start);
@@ -69,3 +74,31 @@ assert.equal(ui.title.textContent, "Confirm e4?");
 ui.back.click();
 assert.equal(ui.moves.textContent, start);
 console.log("Offline preview smoke test passed.");
+const say=text=>{
+  ui.mic.click();
+  recognizer.onresult({results:[[{transcript:text}]]});
+};
+say("Knight to Foxtrot three.");
+assert.equal(ui.title.textContent,"Confirm Nf3?");
+say("notation mode");
+assert.equal(ui.title.textContent,"Confirm Nf3?");
+say("confirm");
+assert.equal(ui.moves.textContent,start);
+say("show board");
+ui.back.click();
+say("castle queenside");
+assert.match(ui.hint.textContent,/No matching legal move/);
+say("Echo four.");
+assert.equal(ui.title.textContent,"Confirm e4?");
+ui.back.click();
+ui.mic.click();
+const stale=recognizer;
+ui.mic.click();
+stale.onresult({results:[[{transcript:"e four"}]]});
+assert.equal(ui.title.textContent,"Your move");
+ui.mic.click();
+recognizer.onerror({error:"not-allowed"});
+assert.match(ui.hint.textContent,/Allow microphone/);
+ui.zoom.click();
+ui.zoom.click();
+console.log("Speech proposals, view commands, cancellation and permission fallback passed.");

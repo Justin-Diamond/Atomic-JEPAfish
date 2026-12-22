@@ -2,6 +2,8 @@
 
 # Atomic JEPAfish
 
+**[Play the AtomS3R simulator in your browser →](https://justin-diamond.github.io/Atomic-JEPAfish/)**
+
 Play chess on a physical board against a 24 mm computer. Say **“Knight to F three”**, check **Nf3 · g1 → f3** on the screen and tap to confirm. The Atom displays its reply. Move both pieces on your board.
 
 **Hardware prototype · [AtomS3R AI Chatbot Kit V1B](https://shop.m5stack.com/products/atoms3r-ai-chatbot-kit-8mb-psram-v1b) · ESP32-S3 · offline**
@@ -44,7 +46,7 @@ This standalone hardware port uses the JEPAfish v0.1.0 weights. A joint embeddin
 
 ## Try it without hardware
 
-Run `python preview/build.py` from this folder, then open `JEPAfish-Atom.html`. The preview runs the engine locally. It accepts typed equivalents of spoken moves. It cannot test audio recognition or reproduce ESP32-S3 timing.
+Run `python preview/build.py` from this folder, then open `JEPAfish-Atom.html`. The engine runs locally. In the [hosted simulator](https://justin-diamond.github.io/Atomic-JEPAfish/), select a white piece and its destination or press **Speak a move** and say “knight to F three.” Review and press **Confirm** to play. Say “show board” or “notation mode” to switch views. Browser recognition differs from the offline Atom microphone. The simulator adds direct square selection and display commands for testing.
 
 Run `python tests/run.py` with a C++17 compiler on your path. The tests exercise microphone buffering with generated samples, legality, confirmation, undo, castling, promotion, motion calibration and cache restoration. They compare 50 fixed-budget searches with saved desktop reference decisions. [Test details](tests/Voice-grammar.md)
 

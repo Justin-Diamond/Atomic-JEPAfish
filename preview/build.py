@@ -56,7 +56,10 @@ def bundle():
     ]
     credits = "\n\n".join(title + "\n" + path.read_text(encoding="utf8").strip()
                           for title, path in notices)
+    simulator = (HERE / "simulator.js").read_text(encoding="utf8")
+    page = (HERE / "shell.html").read_text(encoding="utf8").replace("@@SIM@@", simulator)
     values = {
+        "STYLE": (HERE / "simulator.css").read_text(encoding="utf8"),
         "LOGO": b64(ASSETS / "jepafish-320.webp"),
         "FONT": b64(ASSETS / "site-nav-inter.woff2"),
         "PIECES": json.dumps(piece_masks()),
@@ -64,7 +67,6 @@ def bundle():
         "WORKER": json.dumps(worker).replace("</", r"<\/"),
         "CREDITS": html.escape(credits),
     }
-    page = (HERE / "shell.html").read_text(encoding="utf8")
     if set(re.findall(r"@@([A-Z]+)@@", page)) != values.keys():
         raise ValueError("Unexpected HTML template markers")
     for name, value in values.items():
